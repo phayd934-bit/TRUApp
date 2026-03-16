@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARB TRU Check-In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">TRU</div>
+    <div>
+      <h1>Check-In Kiosk</h1>
+      <p class="header-sub">CARB Compliance Station</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- Progress Bar (hidden on welcome/not-eligible/gatepass) -->
+    <div id="progress-bar" class="progress-bar" style="display:none;">
+      <div class="progress-steps">
+        <div class="progress-step active" data-step="1"><span>1</span></div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="2"><span>2</span></div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="3"><span>3</span></div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="4"><span>4</span></div>
+      </div>
+      <div class="progress-labels">
+        <span>Driver</span>
+        <span>Tractor</span>
+        <span>Vehicle</span>
+        <span>PO #</span>
+      </div>
+    </div>
+
+    <!-- Screen 0: Welcome / Screening -->
+    <section id="screen-welcome" class="screen active">
+      <div class="card">
+        <div class="welcome-icon">&#x1F69B;</div>
+        <h2>Welcome, Driver</h2>
+        <p class="question">Do you have a<br><strong>Transport Refrigeration Unit (TRU)?</strong></p>
+        <div class="btn-group-vertical">
+          <button type="button" class="btn btn-yes btn-xl" id="btn-has-tru-yes">Yes, I have a TRU</button>
+          <button type="button" class="btn btn-no btn-xl" id="btn-has-tru-no">No</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen: Not Eligible -->
+    <section id="screen-not-eligible" class="screen">
+      <div class="card card-center">
+        <div class="status-icon status-info">&#x2192;</div>
+        <h2>No Check-In Needed</h2>
+        <p class="message">You do not need to check in.<br>Please proceed directly to the gate.</p>
+        <button type="button" class="btn btn-outline" id="btn-not-eligible-back">Go Back</button>
+      </div>
+    </section>
+
+    <!-- Wizard Form -->
+    <form id="checkin-form" autocomplete="off">
+
+      <!-- Step 1: Driver Info -->
+      <section id="step-1" class="screen">
+        <div class="card">
+          <h2>Driver Information</h2>
+
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" required placeholder="Enter first name">
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required placeholder="Enter last name">
+          </div>
+
+          <div class="form-group">
+            <label for="dlNumber">Driver's License Number</label>
+            <input type="text" id="dlNumber" name="dlNumber" required placeholder="Enter license number">
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-back" data-nav="welcome">Back</button>
+            <button type="button" class="btn btn-next" data-nav="next">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Tractor Info -->
+      <section id="step-2" class="screen">
+        <div class="card">
+          <h2>Tractor Information</h2>
+          <p class="helper-text">Provide a US DOT Number, Carrier Name, or both.</p>
+
+          <div class="form-group">
+            <label for="usDotNumber">US DOT Number</label>
+            <input type="text" id="usDotNumber" name="usDotNumber" placeholder="Enter DOT number">
+          </div>
+
+          <div class="form-group">
+            <label for="carrierName">Carrier Name</label>
+            <input type="text" id="carrierName" name="carrierName" placeholder="Enter carrier or company name">
+          </div>
+
+          <div class="form-group">
+            <label for="tractorPlate">Tractor License Plate</label>
+            <input type="text" id="tractorPlate" name="tractorPlate" required placeholder="Enter plate number">
+          </div>
+
+          <div id="step2-error" class="field-error" style="display:none;">
+            Please provide at least a US DOT Number or Carrier Name.
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-back" data-nav="prev">Back</button>
+            <button type="button" class="btn btn-next" data-nav="next">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Vehicle Type -->
+      <section id="step-3" class="screen">
+        <div class="card">
+          <h2>Vehicle Type</h2>
+          <p class="helper-text">Select your vehicle type below.</p>
+
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" data-vehicle="trailer">
+              <span class="toggle-icon">&#x1F69B;</span>
+              Trailer
+            </button>
+            <button type="button" class="toggle-btn" data-vehicle="box-truck">
+              <span class="toggle-icon">&#x1F6FB;</span>
+              Box Truck
+            </button>
+          </div>
+
+          <div id="trailer-fields">
+            <div class="form-group">
+              <label for="trailerOwner">Trailer Owner (Company)</label>
+              <input type="text" id="trailerOwner" name="trailerOwner" placeholder="Enter owner company name">
+            </div>
+
+            <div class="form-group">
+              <label for="trailerPlate">Trailer License Plate</label>
+              <input type="text" id="trailerPlate" name="trailerPlate" placeholder="Enter trailer plate number">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-back" data-nav="prev">Back</button>
+            <button type="button" class="btn btn-next" data-nav="next">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 4: PO Number -->
+      <section id="step-4" class="screen">
+        <div class="card">
+          <h2>Purchase Order</h2>
+
+          <div class="form-group">
+            <label for="poNumber">PO Number</label>
+            <input type="text" id="poNumber" name="poNumber" required placeholder="Enter PO number">
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-back" data-nav="prev">Back</button>
+            <button type="button" class="btn btn-submit" id="btn-submit">Submit Check-In</button>
+          </div>
+        </div>
+      </section>
+
+    </form>
+
+    <!-- Loading Spinner -->
+    <section id="screen-loading" class="screen">
+      <div class="card card-center">
+        <div class="spinner"></div>
+        <p class="message">Submitting check-in...</p>
+      </div>
+    </section>
+
+    <!-- Confirmation / Gate Pass -->
+    <section id="screen-gatepass" class="screen">
+      <div class="card gate-pass">
+        <div class="gatepass-check">&#x2713;</div>
+        <div class="gatepass-header">
+          <h2>Gate Pass</h2>
+          <p class="confirmation-id" id="gp-confirmation-id"></p>
+        </div>
+
+        <div class="gatepass-body">
+          <table class="gatepass-table">
+            <tr><th>Name</th><td id="gp-name"></td></tr>
+            <tr><th>License #</th><td id="gp-dl"></td></tr>
+            <tr><th>US DOT #</th><td id="gp-dot"></td></tr>
+            <tr><th>Carrier</th><td id="gp-carrier"></td></tr>
+            <tr><th>Tractor Plate</th><td id="gp-tractor-plate"></td></tr>
+            <tr><th>Vehicle Type</th><td id="gp-vehicle-type"></td></tr>
+            <tr id="gp-row-trailer-owner"><th>Trailer Owner</th><td id="gp-trailer-owner"></td></tr>
+            <tr id="gp-row-trailer-plate"><th>Trailer Plate</th><td id="gp-trailer-plate"></td></tr>
+            <tr><th>PO Number</th><td id="gp-po"></td></tr>
+            <tr><th>Check-In Time</th><td id="gp-timestamp"></td></tr>
+          </table>
+        </div>
+
+        <div class="carb-notice">
+          <p><strong>CARB Compliance Notice</strong><br>This vehicle has been checked in under the California Air Resources Board (CARB) Transport Refrigeration Unit (TRU) Airborne Toxic Control Measure (ATCM) requirements, including 2022 Amendments.</p>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-outline" id="btn-print">Print Pass</button>
+          <button type="button" class="btn btn-next" id="btn-new-checkin">New Check-In</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Regulatory Notice -->
+    <div class="regulatory-notice no-print">
+      <p>This facility complies with the CARB TRU ATCM (2022 Amendments).
+        <a href="https://ww2.arb.ca.gov/our-work/programs/transport-refrigeration-unit" target="_blank" rel="noopener">Learn more</a>
+      </p>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
